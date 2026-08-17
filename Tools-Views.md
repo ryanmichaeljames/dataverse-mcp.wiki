@@ -46,7 +46,7 @@ Builds FetchXml and LayoutXml from the supplied column list automatically. Valid
 | name | `str` | yes | — | View name shown in the view selector. (min_len=1, max_len=200) |
 | columns | `list[str]` | yes | — | Ordered column logical names to show as grid columns. (min_len=1) |
 | sort | `list[ViewSort] \| None` | no | `None` | Optional ordered sort clauses. |
-| filter_fetchxml | `str \| None` | no | `None` | Optional raw &lt;filter>…&lt;/filter> FetchXml snippet to embed. |
+| filter_fetchxml | `str \| None` | no | `None` | Optional raw `<filter>`…`</filter>` FetchXml snippet to embed. |
 | query_type | `int` | no | `0` | View querytype. Default 0 (main grid). |
 | is_default | `bool` | no | `False` | Set this as the table's default view. |
 | description | `str \| None` | no | `None` | Optional description. |
@@ -127,7 +127,7 @@ Existing non-quickfind filters are preserved unless filter_fetchxml is given. Qu
 | name | `str \| None` | no | `None` | New view name (optional). |
 | columns | `list[str] \| None` | no | `None` | If given, replaces the grid columns (rebuilds fetch+layout) while preserving existing filters. |
 | sort | `list[ViewSort] \| None` | no | `None` | If given, replaces the sort order. |
-| filter_fetchxml | `str \| None` | no | `None` | If given, replaces the non-quickfind &lt;filter> block. |
+| filter_fetchxml | `str \| None` | no | `None` | If given, replaces the non-quickfind `<filter>` block. |
 | widths | `dict[str, int] \| None` | no | `None` | Per-column pixel width override. |
 | solution_unique_name | `str \| None` | no | `None` | Add the view to this solution. (pattern=^[a-zA-Z_][a-zA-Z0-9_]*$) |
 

@@ -16,7 +16,7 @@ Write · idempotent · category `jobs`
 
 Cancel a running or waiting asyncoperation (system job).
 
-PATCHes asyncoperations(&lt;id>) with statecode=3 (Completed) and statuscode=32 (Canceled). The asyncoperation entity supports direct statecode/statuscode PATCH (verified against the Dataverse Web API v9.2 asyncoperation entity reference — unlike systemuser which has no statecode, asyncoperation's state IS mutable via PATCH). The job must be in a cancellable state (statecode 0=Ready, 1=Suspended, or 2=Locked). Requires DATAVERSE_ALLOW_WRITE=true.
+PATCHes asyncoperations(`<id>`) with statecode=3 (Completed) and statuscode=32 (Canceled). The asyncoperation entity supports direct statecode/statuscode PATCH (verified against the Dataverse Web API v9.2 asyncoperation entity reference — unlike systemuser which has no statecode, asyncoperation's state IS mutable via PATCH). The job must be in a cancellable state (statecode 0=Ready, 1=Suspended, or 2=Locked). Requires DATAVERSE_ALLOW_WRITE=true.
 
 | Param | Type | Req | Default | Notes |
 |---|---|---|---|---|

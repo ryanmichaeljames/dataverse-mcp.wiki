@@ -16,7 +16,7 @@ Write · idempotent · category `security`
 
 Add one or more system users to a Dataverse team.
 
-Issues one $ref POST per user against the teams(&lt;teamId>)/teammembership_association navigation property. Returns per-user results. Requires DATAVERSE_ALLOW_WRITE=true.
+Issues one $ref POST per user against the teams(`<teamId>`)/teammembership_association navigation property. Returns per-user results. Requires DATAVERSE_ALLOW_WRITE=true.
 
 | Param | Type | Req | Default | Notes |
 |---|---|---|---|---|
@@ -101,7 +101,7 @@ set were indistinguishable was wrong:
     the audit_configuration diagnosis below. A successful empty answer is
     therefore never proof that the record is there.
   * a VALID id with the WRONG (singular) entity set returns HTTP 404
-    [0x80060888] "Resource not found for the segment '&lt;name>'" — which NAMES the
+    [0x80060888] "Resource not found for the segment '`<name>`'" — which NAMES the
     bad segment. That message is the singular-for-plural slip, not a missing
     record: fix the entity set name rather than hunting a deleted row.
 Do NOT read those two as an exhaustive split. On the sibling function
@@ -143,7 +143,7 @@ PagingInfo is not sent, so the changes are trimmed client-side to top and has_mo
 
 URL form: GET /api/data/v9.2/RetrieveAttributeChangeHistory(
               Target=@t,AttributeLogicalName=@a)
-          ?@t={"@odata.id":"accounts(&lt;guid>)"}&@a='name'
+          ?@t={"@odata.id":"accounts(`<guid>`)"}&@a='name'
 
 | Param | Type | Req | Default | Notes |
 |---|---|---|---|---|
@@ -176,7 +176,7 @@ Common AuditDetail subtypes (identified by @odata.type):
 
 Note: requires auditing enabled on the org. If auditing is disabled, Dataverse returns an HTTP error — check the error message for guidance.
 
-URL form: GET /api/data/v9.2/audits(&lt;audit_id>)/Microsoft.Dynamics.CRM.RetrieveAuditDetails
+URL form: GET /api/data/v9.2/audits(`<audit_id>`)/Microsoft.Dynamics.CRM.RetrieveAuditDetails
 
 | Param | Type | Req | Default | Notes |
 |---|---|---|---|---|
@@ -346,7 +346,7 @@ Note: requires auditing enabled on the org. If auditing is disabled, Dataverse m
 | Param | Type | Req | Default | Notes |
 |---|---|---|---|---|
 | dataverse_url | `str` | yes | — | Required Dataverse organization URL for this request (e.g., 'https://yourorg.crm.dynamics.com'). |
-| filter | `str \| None` | no | `None` | OData $filter expression to narrow results. Use lowercase logical names. Examples: "operation eq 2" (Updates only), "objecttypecode eq 'account'", "createdon gt 2024-01-01T00:00:00Z", "_userid_value eq '&lt;guid>'" |
+| filter | `str \| None` | no | `None` | OData $filter expression to narrow results. Use lowercase logical names. Examples: "operation eq 2" (Updates only), "objecttypecode eq 'account'", "createdon gt 2024-01-01T00:00:00Z", "_userid_value eq '`<guid>`'" |
 | select | `list[str] \| None` | no | `None` | Columns to return. Defaults to auditid, createdon, operation, action, objecttypecode, _userid_value, _objectid_value, transactionid. |
 | orderby | `list[str] \| None` | no | `None` | Sort order. Each entry is 'column_name asc' or 'column_name desc'. Example: ['createdon desc'] |
 | top | `int` | no | `50` | Maximum number of audit records to return. (ge=1, le=5000) |
@@ -437,7 +437,7 @@ Returns roleid, name, businessunitid, managed status, and modifiedon. Use filter
 | Param | Type | Req | Default | Notes |
 |---|---|---|---|---|
 | dataverse_url | `str` | yes | — | Required Dataverse organization URL for this request (e.g., 'https://yourorg.crm.dynamics.com'). |
-| filter | `str \| None` | no | `None` | OData $filter expression to narrow results. Use lowercase logical names (e.g., "ismanaged eq false", "_businessunitid_value eq '&lt;guid>'") |
+| filter | `str \| None` | no | `None` | OData $filter expression to narrow results. Use lowercase logical names (e.g., "ismanaged eq false", "_businessunitid_value eq '`<guid>`'") |
 | select | `list[str] \| None` | no | `None` | Columns to return. Defaults to roleid, name, _businessunitid_value, ismanaged, modifiedon. |
 | top | `int` | no | `50` | Maximum number of roles to return. (ge=1, le=5000) |
 
@@ -462,7 +462,7 @@ This is the list neither neighbouring tool can produce. dataverse_retrieve_princ
 
 MIND THE INPUT ASYMMETRY. This tool takes the PLURAL entity_set_name ('accounts'), because the target is expressed as an OData EntityReference and an @odata.id names a collection. dataverse_retrieve_access_origin takes the SINGULAR logical_name ('account'). Confusing the two is the easy caller error here — use dataverse_get_entity_sets to confirm the plural, which is irregular often enough ('webresourceset') that guessing costs a 404.
 
-A WRONG ENTITY SET NAME LOOKS EXACTLY LIKE A MISSING RECORD. VERIFIED LIVE: a nonexistent record id and a VALID id paired with the WRONG entity set both return HTTP 404 [0x80040217] "Entity '&lt;Type>' With Id = &lt;guid> Does Not Exist" from BOTH functions — the same status, the same error code, indistinguishable text. Both calls therefore fail and you get the standard {"error": true, "message": ...} envelope. So when this tool errors with "Does Not Exist", CHECK THE ENTITY SET NAME FIRST (plural — 'accounts', not 'account'; see the asymmetry note above) before concluding the record is gone. That singular-for-plural slip is the likeliest cause and it misdiagnoses as a missing record.
+A WRONG ENTITY SET NAME LOOKS EXACTLY LIKE A MISSING RECORD. VERIFIED LIVE: a nonexistent record id and a VALID id paired with the WRONG entity set both return HTTP 404 [0x80040217] "Entity '`<Type>`' With Id = `<guid>` Does Not Exist" from BOTH functions — the same status, the same error code, indistinguishable text. Both calls therefore fail and you get the standard {"error": true, "message": ...} envelope. So when this tool errors with "Does Not Exist", CHECK THE ENTITY SET NAME FIRST (plural — 'accounts', not 'account'; see the asymmetry note above) before concluding the record is gone. That singular-for-plural slip is the likeliest cause and it misdiagnoses as a missing record.
 
 THE TWO CALLS FAIL INDEPENDENTLY. Each is made on its own: if one is unavailable or privilege-gated, its failure is reported in partial_errors and the other's data is still returned. Only a failure of BOTH yields the standard {"error": true, "message": ...} envelope. RetrieveSharedLinks is in principle the more likely of the two to be missing (it was available on the org tested, never landing in partial_errors), so a partial_errors entry naming it is an expected outcome rather than an error — check partial_errors before concluding a record is unshared.
 
@@ -546,7 +546,7 @@ Delete · idempotent · category `security`
 
 Remove one or more system users from a Dataverse team.
 
-Issues one $ref DELETE per user against the teams(&lt;teamId>)/teammembership_association navigation property. Returns per-user results. Requires DATAVERSE_ALLOW_DELETE=true.
+Issues one $ref DELETE per user against the teams(`<teamId>`)/teammembership_association navigation property. Returns per-user results. Requires DATAVERSE_ALLOW_DELETE=true.
 
 | Param | Type | Req | Default | Notes |
 |---|---|---|---|---|
@@ -589,9 +589,9 @@ these wordings are observations, not a documented platform contract, so
 treat the list as incomplete and never match on it:
 
   1. Access exists, with the reason. Two forms seen, both meaning "owner" —
-     "PrincipalId is object owner (&lt;guid>)" on a user- or team-owned row,
-     and "PrincipalId is member of organization (&lt;guid>) who is object owner
-     (&lt;guid>)" on an ORGANIZATION-owned row (see the org-owned note below
+     "PrincipalId is object owner (`<guid>`)" on a user- or team-owned row,
+     and "PrincipalId is member of organization (`<guid>`) who is object owner
+     (`<guid>`)" on an ORGANIZATION-owned row (see the org-owned note below
      for why that answer is the same for every principal).
   2. NO access at all —
      "Access origin could not be found. Access does not come from POA table
@@ -648,7 +648,7 @@ an HTTP error was WRONG:
     'accounts' among them). An empty answer is therefore never evidence that the
     record is there, or that it never changed;
   * a 404 is NOT automatically a naming mistake — the error CODE decides.
-    [0x80060888] "Resource not found for the segment '&lt;name>'" NAMES the bad
+    [0x80060888] "Resource not found for the segment '`<name>`'" NAMES the bad
     segment: the entity set is wrong (typically the singular slipped in for the
     plural) or that table is not provisioned on this org, so fix the name with
     dataverse_get_entity_sets rather than hunt a deleted row. [0x80048d02] has
@@ -668,7 +668,7 @@ RESPONSE SHAPE IS CHECKED, NOT ASSUMED. If the AuditDetailCollection container i
 PagingInfo is not sent, so changes are trimmed client-side to top and has_more reports the server's MoreRecords OR anything the trim cut. total_record_count appears ONLY when Dataverse supplied a real count: it is live-confirmed to arrive as -1 here ("not counted"), and a negative value is suppressed rather than passed on as a number that reads like a count.
 
 URL form: GET /api/data/v9.2/RetrieveRecordChangeHistory(Target=@p1)
-          ?@p1={'@odata.id':'&lt;entity_set_name>(&lt;record_id>)'}
+          ?@p1={'@odata.id':'`<entity_set_name>`(`<record_id>`)'}
 
 | Param | Type | Req | Default | Notes |
 |---|---|---|---|---|

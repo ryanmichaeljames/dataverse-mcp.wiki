@@ -182,7 +182,7 @@ Read · idempotent · category `core`
 
 Execute a FetchXML query against a Dataverse table and return matching records.
 
-FetchXML supports complex joins (link-entity), aggregation, and queries that OData $filter cannot express. Use dataverse_query_table for simple OData queries. Use dataverse_get_entity_sets to discover entity_set_name; the entity_set_name must match the root &lt;entity name="..."> logical name's collection name.
+FetchXML supports complex joins (link-entity), aggregation, and queries that OData $filter cannot express. Use dataverse_query_table for simple OData queries. Use dataverse_get_entity_sets to discover entity_set_name; the entity_set_name must match the root `<entity name="...">` logical name's collection name.
 
 FetchXML uses paging cookies (not @odata.nextLink). This tool returns one page plus paging metadata (has_more, paging_cookie) so the caller can page if needed.
 
@@ -424,7 +424,7 @@ differs in BOTH directions.
 So never assume returned set == requested set, and do NOT diff requested
 against returned to detect a mistyped select column: nulls vanish from that
 diff and platform extras pollute it. The reliable signal for a bad column
-name is Dataverse's own HTTP 400 "Could not find a property named '&lt;name>'",
+name is Dataverse's own HTTP 400 "Could not find a property named '`<name>`'",
 surfaced through the error envelope.
 
 If the record has no unpublished changes, the draft and the published row are identical, which is the expected result rather than an error.
@@ -506,11 +506,11 @@ Check a FetchXML query for problems and performance warnings WITHOUT running it.
 
 Pre-flight companion to dataverse_execute_fetchxml. Calls the unbound ValidateFetchXmlExpression function, which parses and analyses the expression server-side and reports validation errors plus performance suggestions (for example unrestricted column lists or filters that cannot use an index). No records are read and nothing is modified. Run it before executing an expensive or machine-generated query — a FetchXML query that returns results can still be a query that scans a table.
 
-No entity set name is required: the root &lt;entity name="..."> inside the document identifies the table.
+No entity set name is required: the root `<entity name="...">` inside the document identifies the table.
 
 HTTP 200 DOES NOT MEAN THE QUERY IS VALID — check has_errors / error_count. A FetchXml naming a table or attribute that does not exist comes back as a successful HTTP 200 carrying an error-severity message ("Error handling FetchXML: The entity with a name = '...' was not found in the MetadataCache"), not as an HTTP 400. Treating a non-error response as "this query works" is wrong. Read has_errors first, then errors for the error texts.
 
-Findings are reported as: count (total messages), error_count, warning_count (count == error_count + warning_count, so nothing is dropped), has_errors, and errors (the error texts). The severity mapping is OBSERVED, NOT DOCUMENTED: live responses used 1 for performance warnings and 3 for errors, so severity >= 3 is counted as an error and &lt; 3 as a warning. Any message whose severity is missing or not an integer is bucketed conservatively as an error rather than assumed benign, and still appears in count.
+Findings are reported as: count (total messages), error_count, warning_count (count == error_count + warning_count, so nothing is dropped), has_errors, and errors (the error texts). The severity mapping is OBSERVED, NOT DOCUMENTED: live responses used 1 for performance warnings and 3 for errors, so severity >= 3 is counted as an error and < 3 as a warning. Any message whose severity is missing or not an integer is bucketed conservatively as an error rather than assumed benign, and still appears in count.
 
 The full payload is also returned unchanged under raw_response (minus the @odata envelope): ValidationResults.Helplink, each message's LocalizedMessageText and its OptionalPropertyBag (which carries details such as AttributeCount/AttributeLimit) are worth reading. If the payload is not in the expected ValidationResults.Messages shape it is returned raw with normalized=false and no counts, rather than being guessed at.
 
@@ -521,7 +521,7 @@ The query is checked locally for XML well-formedness first, using a hardened par
 | dataverse_url | `str` | yes | — | Required Dataverse organization URL for this request (e.g., 'https://yourorg.crm.dynamics.com'). |
 | fetch_xml | `str` | yes | — | See note below. |
 
-- **fetch_xml** — The FetchXml document to validate, starting with '&lt;fetch ...>'. It is analysed by Dataverse, not executed: no records are read and nothing is modified. No entity set name is needed — the root &lt;entity name='...'> inside the document identifies the table. Maximum 2000 characters, because the whole document is sent inside the request URL's query string as a percent-encoded OData string literal, which roughly doubles its length (typically at most triples it, and up to six times for a document that is almost all single quotes, since each quote is doubled before being encoded); beyond that the URL risks rejection by Dataverse or a proxy in front of it, which is reported back as an HTTP 414 with a shortening hint. If a query is too long, shrink it before validating: drop insignificant whitespace and comments, trim &lt;attribute> elements to the columns actually needed, or validate expensive &lt;link-entity> branches one at a time — the warnings are reported per construct, so a trimmed query still surfaces the same suggestions. The document must be well-formed XML and must not declare a DTD or XML entities; both are checked locally before the request is sent. (min_len=8, max_len=2000)
+- **fetch_xml** — The FetchXml document to validate, starting with '`<fetch ...>`'. It is analysed by Dataverse, not executed: no records are read and nothing is modified. No entity set name is needed — the root `<entity name='...'>` inside the document identifies the table. Maximum 2000 characters, because the whole document is sent inside the request URL's query string as a percent-encoded OData string literal, which roughly doubles its length (typically at most triples it, and up to six times for a document that is almost all single quotes, since each quote is doubled before being encoded); beyond that the URL risks rejection by Dataverse or a proxy in front of it, which is reported back as an HTTP 414 with a shortening hint. If a query is too long, shrink it before validating: drop insignificant whitespace and comments, trim `<attribute>` elements to the columns actually needed, or validate expensive `<link-entity>` branches one at a time — the warnings are reported per construct, so a trimmed query still surfaces the same suggestions. The document must be well-formed XML and must not declare a DTD or XML entities; both are checked locally before the request is sent. (min_len=8, max_len=2000)
 
 Returns JSON. Errors return `{"error": true, "message": "..."}`.
 

@@ -27,9 +27,9 @@ Resolves the correct control classid from column metadata automatically — supp
 | label | `str \| None` | no | `None` | Display label for the control. Defaults to the column's display name if omitted. |
 | section_index | `int` | no | `0` | Zero-based index of the section (within the first tab) to add the control to. Use dataverse_get_form to see the current section layout. Defaults to 0. (ge=0) |
 | row_index | `int \| None` | no | `None` | Zero-based position within the section to insert the control. Omit to append at the end of the section. (ge=0) |
-| rowspan | `int \| None` | no | `None` | Number of rows the cell spans vertically (maps to 'rowspan' on &lt;cell> per the FormXml XSD). Omit to use the automatic default: Memo and TextArea columns default to 3 for usable height; all other types default to 1 (no rowspan set). (ge=1) |
-| disabled | `bool` | no | `False` | When True, renders the control as read-only on the form. Maps to the 'disabled' boolean attribute on &lt;control> in the FormXml XSD. |
-| isrequired | `bool` | no | `False` | When True, shows the required indicator on the form control. Maps to 'isrequired' on &lt;control> in the FormXml XSD. Distinct from the column's RequiredLevel metadata. |
+| rowspan | `int \| None` | no | `None` | Number of rows the cell spans vertically (maps to 'rowspan' on `<cell>` per the FormXml XSD). Omit to use the automatic default: Memo and TextArea columns default to 3 for usable height; all other types default to 1 (no rowspan set). (ge=1) |
+| disabled | `bool` | no | `False` | When True, renders the control as read-only on the form. Maps to the 'disabled' boolean attribute on `<control>` in the FormXml XSD. |
+| isrequired | `bool` | no | `False` | When True, shows the required indicator on the form control. Maps to 'isrequired' on `<control>` in the FormXml XSD. Distinct from the column's RequiredLevel metadata. |
 | solution_unique_name | `str \| None` | no | `None` | If provided, adds the form to this solution after the update via AddSolutionComponent (component type 60 — System Form). (pattern=^[a-zA-Z_][a-zA-Z0-9_]*$) |
 
 Returns `{"added": ..., "form_id": ..., "datafieldname": ..., "label": ..., "classid": ..., "attribute_type": ..., "rowspan": ..., "disabled": ..., "isrequired": ..., "section_index": ..., "row_index": ..., "published": ..., "solution_unique_name": ..., "formxml_backup": ...}`. Errors return `{"error": true, "message": "..."}`.
@@ -103,7 +103,7 @@ Use for full form redesigns — adding/removing tabs and sections, reordering co
 |---|---|---|---|---|
 | dataverse_url | `str` | yes | — | Required Dataverse organization URL for this request (e.g., 'https://yourorg.crm.dynamics.com'). |
 | form_id | `str` | yes | — | GUID of the form to update. (min_len=36, max_len=36) |
-| formxml | `str` | yes | — | Complete replacement FormXml string. Must be well-formed XML with a &lt;form> root. Use dataverse_get_form to retrieve the current FormXml as a starting point, and dataverse_validate_formxml with this string as a dry-run before committing. (min_len=1) |
+| formxml | `str` | yes | — | Complete replacement FormXml string. Must be well-formed XML with a `<form>` root. Use dataverse_get_form to retrieve the current FormXml as a starting point, and dataverse_validate_formxml with this string as a dry-run before committing. (min_len=1) |
 | solution_unique_name | `str \| None` | no | `None` | If provided, adds the form to this solution after the update via AddSolutionComponent (component type 60 — System Form). (pattern=^[a-zA-Z_][a-zA-Z0-9_]*$) |
 
 Returns `{"updated": ..., "published": ..., "form_id": ..., "table": ..., "solution_unique_name": ..., "formxml_backup": ...}`. Errors return `{"error": true, "message": "..."}`.
