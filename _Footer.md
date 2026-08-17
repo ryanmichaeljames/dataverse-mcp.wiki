@@ -1,0 +1,1 @@
+dataverse-mcp 3.9.1 — [Repository](https://github.com/ryanmichaeljames/dataverse-mcp) · [PyPI](https://pypi.org/project/dataverse-mcp/) · [Issues](https://github.com/ryanmichaeljames/dataverse-mcp/issues) · [Changelog](https://github.com/ryanmichaeljames/dataverse-mcp/blob/main/CHANGELOG.md) · [MIT](https://github.com/ryanmichaeljames/dataverse-mcp/blob/main/LICENSE)
