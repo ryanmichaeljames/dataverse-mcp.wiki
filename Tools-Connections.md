@@ -6,7 +6,7 @@
 
 [[Tool-Index]] · [[Home]]
 
-Write tools additionally require `DATAVERSE_ALLOW_WRITE=true`; delete tools require `DATAVERSE_ALLOW_DELETE=true`.
+Every tool returns JSON. Errors return `{"error": true, "message": "..."}`. Write tools require `DATAVERSE_ALLOW_WRITE=true`; delete tools require `DATAVERSE_ALLOW_DELETE=true`.
 
 ---
 
@@ -15,12 +15,6 @@ Write tools additionally require `DATAVERSE_ALLOW_WRITE=true`; delete tools requ
 Write · non-idempotent · category `connections`
 
 Create a new connection reference in the Dataverse environment.
-
-A connection reference links a logical connector type (connectorid) to an actual connection (connectionid). Cloud flows and apps reference the logical name rather than a specific connection, enabling portable solutions.
-
-Provide connection_id to assign a connection immediately, or omit and use dataverse_update_connection_reference later to wire up the connection.
-
-Requires DATAVERSE_ALLOW_WRITE=true.
 
 | Param | Type | Req | Default | Notes |
 |---|---|---|---|---|
@@ -32,7 +26,7 @@ Requires DATAVERSE_ALLOW_WRITE=true.
 | description | `str \| None` | no | `None` | Description of the connection reference. |
 | solution_unique_name | `str \| None` | no | `None` | Unique name of the solution to associate this connection reference with. Passed as the MSCRM.SolutionUniqueName request header. (pattern=^[a-zA-Z_][a-zA-Z0-9_]*$) |
 
-Returns `{"created": ..., "logical_name": ..., "display_name": ..., "connector_id": ..., "solution_unique_name": ..., "location": ...}`. Errors return `{"error": true, "message": "..."}`.
+Returns `{"created": ..., "logical_name": ..., "display_name": ..., "connector_id": ..., "solution_unique_name": ..., "location": ...}`.
 
 ---
 
@@ -42,18 +36,14 @@ Delete · non-idempotent · category `connections`
 
 Delete a connection reference from the Dataverse environment.
 
-WARNING: Deleting a connection reference will break any cloud flows or apps that reference it. Verify nothing depends on this reference before deleting.
-
-Only unmanaged connection references can be deleted. Managed references (ismanaged=true) must be removed by uninstalling the solution that owns them.
-
-Requires DATAVERSE_ALLOW_DELETE=true.
+**Note:** Deleting a connection reference will break any cloud flows or apps that reference it. Verify nothing depends on this reference before deleting.
 
 | Param | Type | Req | Default | Notes |
 |---|---|---|---|---|
 | dataverse_url | `str` | yes | — | Required Dataverse organization URL for this request (e.g., 'https://yourorg.crm.dynamics.com'). |
 | connection_reference_id | `str` | yes | — | GUID of the connection reference to delete. (min_len=36, max_len=36) |
 
-Returns `{"deleted": ..., "connection_reference_id": ...}`. Errors return `{"error": true, "message": "..."}`.
+Returns `{"deleted": ..., "connection_reference_id": ...}`.
 
 ---
 
@@ -63,7 +53,7 @@ Read · idempotent · category `connections`
 
 Get a single connection reference by GUID or logical name.
 
-Returns the full record including the assigned connection ID, connector ID, status, and managed state. An empty connectionid means no connection has been wired up yet — use dataverse_update_connection_reference to assign one.
+**Note:** An empty connectionid means no connection has been wired up yet — use dataverse_update_connection_reference to assign one.
 
 | Param | Type | Req | Default | Notes |
 |---|---|---|---|---|
@@ -71,7 +61,7 @@ Returns the full record including the assigned connection ID, connector ID, stat
 | connection_reference_id | `str \| None` | no | `None` | GUID of the connection reference. (min_len=36, max_len=36) |
 | connection_reference_logical_name | `str \| None` | no | `None` | Logical name (connectionreferencelogicalname) of the connection reference (e.g., 'new_myconnectionreference'). (min_len=1) |
 
-Returns `{"record": ...}`. Errors return `{"error": true, "message": "..."}`.
+Returns `{"record": ...}`.
 
 ---
 
@@ -81,9 +71,7 @@ Read · idempotent · category `connections`
 
 List connection references in the Dataverse environment.
 
-Returns connectionreferenceid, logical name, display name, connector ID, connection ID (empty string if not yet assigned), status, and managed state.
-
-Filter by connector_id to find all references for a specific connector type. Filter by statecode=0 to show only active references. Use the connection_id field to identify which references still need a connection assigned — an empty connectionid means the flow or app using it will fail at runtime.
+**Note:** Use the connection_id field to identify which references still need a connection assigned — an empty connectionid means the flow or app using it will fail at runtime.
 
 | Param | Type | Req | Default | Notes |
 |---|---|---|---|---|
@@ -93,7 +81,7 @@ Filter by connector_id to find all references for a specific connector type. Fil
 | filter | `str \| None` | no | `None` | Additional OData $filter expression (e.g., "ismanaged eq false"). Combined with other filter parameters using 'and'. |
 | top | `int` | no | `50` | Maximum number of records to return. (ge=1, le=5000) |
 
-Returns `{"records": ..., "count": ..., "has_more": ...}`. Errors return `{"error": true, "message": "..."}`.
+Returns `{"records": ..., "count": ..., "has_more": ...}`.
 
 ---
 
@@ -102,14 +90,6 @@ Returns `{"records": ..., "count": ..., "has_more": ...}`. Errors return `{"erro
 Write · idempotent · category `connections`
 
 Update a connection reference — most commonly used to assign a connection.
-
-Setting connection_id wires up an actual connection to the reference, enabling cloud flows and apps that use this reference to run successfully. Pass an empty string for connection_id to clear the assigned connection.
-
-Provide solution_unique_name to associate this reference with a solution as part of the update (passed as MSCRM.SolutionUniqueName request header).
-
-Use dataverse_list_connection_references to find references with an empty connectionid (not yet wired up) after solution import.
-
-Requires DATAVERSE_ALLOW_WRITE=true.
 
 | Param | Type | Req | Default | Notes |
 |---|---|---|---|---|
@@ -120,6 +100,6 @@ Requires DATAVERSE_ALLOW_WRITE=true.
 | description | `str \| None` | no | `None` | New description for the connection reference. |
 | solution_unique_name | `str \| None` | no | `None` | Unique name of the solution to associate this connection reference with. Passed as the MSCRM.SolutionUniqueName request header on the PATCH. (pattern=^[a-zA-Z_][a-zA-Z0-9_]*$) |
 
-Returns `{"updated": ..., "connection_reference_id": ..., "solution_unique_name": ..., "changes": ...}`. Errors return `{"error": true, "message": "..."}`.
+Returns `{"updated": ..., "connection_reference_id": ..., "solution_unique_name": ..., "changes": ...}`.
 
 ---

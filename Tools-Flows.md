@@ -6,7 +6,7 @@
 
 [[Tool-Index]] · [[Home]]
 
-Write tools additionally require `DATAVERSE_ALLOW_WRITE=true`; delete tools require `DATAVERSE_ALLOW_DELETE=true`.
+Every tool returns JSON. Errors return `{"error": true, "message": "..."}`. Write tools require `DATAVERSE_ALLOW_WRITE=true`; delete tools require `DATAVERSE_ALLOW_DELETE=true`.
 
 ---
 
@@ -16,18 +16,14 @@ Write · idempotent · category `flows`
 
 Activate a classic process (workflow, business rule, action, or BPF).
 
-Sets statecode=1 (Activated) and statuscode=2 (Activated) on the workflow record. This is idempotent — activating an already-activated process is safe.
-
-Some processes (real-time workflows) require an ownerid set before activation. Use dataverse_list_processes to inspect the current state.
-
-Requires DATAVERSE_ALLOW_WRITE=true.
+**Note:** Some processes (real-time workflows) require an ownerid set before activation.
 
 | Param | Type | Req | Default | Notes |
 |---|---|---|---|---|
 | dataverse_url | `str` | yes | — | Required Dataverse organization URL for this request (e.g., 'https://yourorg.crm.dynamics.com'). |
 | process_id | `str` | yes | — | GUID of the workflow record to activate (workflowid from the workflows entity set). (min_len=36) |
 
-Returns `{"updated": ..., "process_id": ..., "statecode": ..., "statuscode": ...}`. Errors return `{"error": true, "message": "..."}`.
+Returns `{"updated": ..., "process_id": ..., "statecode": ..., "statuscode": ...}`.
 
 ---
 
@@ -37,16 +33,12 @@ Write · idempotent · category `flows`
 
 Disable multiple cloud flows in a single $batch request for improved performance.
 
-Use this instead of calling dataverse_disable_cloud_flow repeatedly. Returns per-flow results with status_code and ok flag. Requires DATAVERSE_ALLOW_WRITE=true.
-
 | Param | Type | Req | Default | Notes |
 |---|---|---|---|---|
 | dataverse_url | `str` | yes | — | Required Dataverse organization URL for this request (e.g., 'https://yourorg.crm.dynamics.com'). |
 | flow_ids | `list[str]` | yes | — | Ordered list of cloud flow workflow GUIDs to update. Maximum 1,000 IDs. (min_len=1) |
 | statuscode | `int \| None` | no | `None` | Optional statuscode override applied to all flow IDs in the batch. |
 | continue_on_error | `bool` | no | `True` | When True, includes Prefer: odata.continue-on-error so remaining operations continue after failures. |
-
-Returns JSON. Errors return `{"error": true, "message": "..."}`.
 
 ---
 
@@ -56,16 +48,12 @@ Write · idempotent · category `flows`
 
 Enable multiple cloud flows in a single $batch request for improved performance.
 
-Use this instead of calling dataverse_enable_cloud_flow repeatedly. Returns per-flow results with status_code and ok flag. Requires DATAVERSE_ALLOW_WRITE=true.
-
 | Param | Type | Req | Default | Notes |
 |---|---|---|---|---|
 | dataverse_url | `str` | yes | — | Required Dataverse organization URL for this request (e.g., 'https://yourorg.crm.dynamics.com'). |
 | flow_ids | `list[str]` | yes | — | Ordered list of cloud flow workflow GUIDs to update. Maximum 1,000 IDs. (min_len=1) |
 | statuscode | `int \| None` | no | `None` | Optional statuscode override applied to all flow IDs in the batch. |
 | continue_on_error | `bool` | no | `True` | When True, includes Prefer: odata.continue-on-error so remaining operations continue after failures. |
-
-Returns JSON. Errors return `{"error": true, "message": "..."}`.
 
 ---
 
@@ -75,18 +63,12 @@ Write · idempotent · category `flows`
 
 Deactivate a classic process (workflow, business rule, action, or BPF).
 
-Sets statecode=0 (Draft) and statuscode=1 (Draft) on the workflow record. This is idempotent — deactivating an already-draft process is safe.
-
-Use dataverse_list_processes to inspect the current state before calling.
-
-Requires DATAVERSE_ALLOW_WRITE=true.
-
 | Param | Type | Req | Default | Notes |
 |---|---|---|---|---|
 | dataverse_url | `str` | yes | — | Required Dataverse organization URL for this request (e.g., 'https://yourorg.crm.dynamics.com'). |
 | process_id | `str` | yes | — | GUID of the workflow record to deactivate (workflowid from the workflows entity set). (min_len=36) |
 
-Returns `{"updated": ..., "process_id": ..., "statecode": ..., "statuscode": ...}`. Errors return `{"error": true, "message": "..."}`.
+Returns `{"updated": ..., "process_id": ..., "statecode": ..., "statuscode": ...}`.
 
 ---
 
@@ -96,15 +78,11 @@ Write · idempotent · category `flows`
 
 Disable a single cloud flow (set statecode=0, statuscode=1).
 
-Requires DATAVERSE_ALLOW_WRITE=true.
-
 | Param | Type | Req | Default | Notes |
 |---|---|---|---|---|
 | dataverse_url | `str` | yes | — | Required Dataverse organization URL for this request (e.g., 'https://yourorg.crm.dynamics.com'). |
 | flow_id | `str` | yes | — | GUID of the cloud flow workflow row (min_len=1) |
 | statuscode | `int \| None` | no | `None` | Optional statuscode override. If omitted, the tool uses defaults for the requested enabled/disabled state. |
-
-Returns JSON. Errors return `{"error": true, "message": "..."}`.
 
 ---
 
@@ -114,15 +92,11 @@ Write · idempotent · category `flows`
 
 Enable a single cloud flow (set statecode=1, statuscode=2).
 
-Requires DATAVERSE_ALLOW_WRITE=true.
-
 | Param | Type | Req | Default | Notes |
 |---|---|---|---|---|
 | dataverse_url | `str` | yes | — | Required Dataverse organization URL for this request (e.g., 'https://yourorg.crm.dynamics.com'). |
 | flow_id | `str` | yes | — | GUID of the cloud flow workflow row (min_len=1) |
 | statuscode | `int \| None` | no | `None` | Optional statuscode override. If omitted, the tool uses defaults for the requested enabled/disabled state. |
-
-Returns JSON. Errors return `{"error": true, "message": "..."}`.
 
 ---
 
@@ -131,8 +105,6 @@ Returns JSON. Errors return `{"error": true, "message": "..."}`.
 Read · idempotent · category `flows`
 
 List cloud flows in the Dataverse environment, optionally scoped to a solution.
-
-Returns workflow records with statecode, statuscode, and category. Scope to a specific solution with solution_id or solution_unique_name.
 
 | Param | Type | Req | Default | Notes |
 |---|---|---|---|---|
@@ -143,7 +115,7 @@ Returns workflow records with statecode, statuscode, and category. Scope to a sp
 | solution_id | `str \| None` | no | `None` | Optional solution GUID to scope flows to a specific solution. Provide either this or solution_unique_name, not both. |
 | solution_unique_name | `str \| None` | no | `None` | Optional solution unique name to scope flows to a specific solution. Provide either this or solution_id, not both. (pattern=^[a-zA-Z_][a-zA-Z0-9_]*$) |
 
-Returns `{"records": ..., "count": ..., "has_more": ..., "solution_id": ...} or {"records": ..., "count": ..., "has_more": ...}`. Errors return `{"error": true, "message": "..."}`.
+Returns `{"records": ..., "count": ..., "has_more": ..., "solution_id": ...} or {"records": ..., "count": ..., "has_more": ...}`.
 
 ---
 
@@ -152,12 +124,6 @@ Returns `{"records": ..., "count": ..., "has_more": ..., "solution_id": ...} or 
 Read · idempotent · category `flows`
 
 List classic processes (workflows, business rules, actions, BPFs) from the workflow entity.
-
-Classic process categories: 0=Workflow, 1=Dialog, 2=Business Rule, 3=Action, 4=Business Process Flow. Use the category parameter to filter by a specific category. Cloud flows (category 5) are excluded by default unless you explicitly set category=5.
-
-By default returns only type=1 (definition) records to avoid duplicate activation/template rows. Set type=None to return both types.
-
-Use filter for additional OData conditions (e.g., "statecode eq 1" for activated processes only, or "primaryentity eq 'account'").
 
 | Param | Type | Req | Default | Notes |
 |---|---|---|---|---|
@@ -168,6 +134,6 @@ Use filter for additional OData conditions (e.g., "statecode eq 1" for activated
 | select | `list[str] \| None` | no | `None` | Columns to return. Defaults to a standard projection: workflowid, name, category, type, statecode, statuscode, mode, _ownerid_value, primaryentity, description, createdon, modifiedon. |
 | top | `int` | no | `50` | Maximum number of process records to return. (ge=1, le=5000) |
 
-Returns `{"records": ..., "count": ..., "has_more": ...}`. Errors return `{"error": true, "message": "..."}`.
+Returns `{"records": ..., "count": ..., "has_more": ...}`.
 
 ---
