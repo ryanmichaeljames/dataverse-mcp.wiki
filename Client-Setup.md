@@ -36,7 +36,7 @@ Claude Code can write the same entry from the CLI. The `--` separator is require
 claude mcp add dataverse-mcp -s project --env DATAVERSE_AUTH_TYPE=interactive -- uvx dataverse-mcp
 ```
 
-`-s project` writes to `.mcp.json` in the project root. Without it the default `local` scope writes to `~/.claude.json` instead.
+`-s project` writes to `.mcp.json` in the project root, so the entry can be committed and shared with the repo. `-s user` registers it for every project on the machine, and the default `local` scope registers it for the current project only; both of those write to `~/.claude.json`.
 
 ## VS Code / GitHub Copilot
 
